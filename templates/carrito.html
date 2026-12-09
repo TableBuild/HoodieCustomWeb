@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block titulo %}Carrito{% endblock %}
+{% block contenido %}
+<h1>Tu carrito</h1>
+{% if not carrito['items'] %}
+  <p class="vacio">Aún no tienes hoodies en el carrito.</p>
+  <a class="btn" href="{{ url_for('tienda.catalogo') }}">Diseñar mi primer hoodie</a>
+{% else %}
+<div class="tabla-scroll"><table class="tabla">
+  <thead><tr><th>Diseño</th><th>Detalle</th><th>Precio</th><th>Cantidad</th><th>Subtotal</th><th></th></tr></thead>
+  <tbody>
+  {% for i in carrito['items'] %}
+  <tr>
+    <td class="miniaturas"><img src="{{ i.vista_frente }}" alt="Frente"><img src="{{ i.vista_espalda }}" alt="Espalda"></td>
+    <td><strong>{{ i.nombre }}</strong><br>Talla {{ i.talla }} · {{ i.color }}</td>
+    <td>{{ i.precio_unitario|cop }}</td>
+    <td>
+      <form method="post" action="{{ url_for('tienda.carrito_actualizar') }}" class="en-linea">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="item_id" value="{{ i.id }}">
+        <input type="number" name="cantidad" min="1" max="50" value="{{ i.cantidad }}" onchange="this.form.submit()" aria-label="Cantidad">
+      </form>
+    </td>
+    <td>{{ i.subtotal|cop }}</td>
+    <td><form method="post" action="{{ url_for('tienda.carrito_eliminar') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="item_id" value="{{ i.id }}"><button class="enlace peligro">Quitar</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<div class="resumen"><p>Subtotal ({{ carrito['unidades'] }} unidades): <strong>{{ carrito['subtotal']|cop }} COP</strong></p>
+<p class="meta">El flete se suma según tu localidad en el siguiente paso.</p>
+<a class="btn btn-grande" href="{{ url_for('tienda.checkout') }}">Continuar al envío</a></div>
+{% endif %}
+{% endblock %}

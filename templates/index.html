@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<section class="hero">
+  <div>
+    <h1>Tu diseño, cosido en un saco con capucha hecho en Bogotá.</h1>
+    <p>Elige el modelo, pinta la prenda, escribe tu texto o sube tu logo y mira el resultado por delante y por detrás antes de pagar. Entregamos en las 20 localidades de la ciudad.</p>
+    <a class="btn" href="{{ url_for('tienda.catalogo') }}">Elegir mi hoodie</a>
+  </div>
+  <div class="hero-vista">
+    <img src="{{ url_for('tienda.hoodie_svg', color='#1f2d4d', lado='frente') }}" alt="Hoodie azul marino, vista frontal">
+    <img src="{{ url_for('tienda.hoodie_svg', color='#f4f4f2', lado='espalda') }}" alt="Hoodie blanco, vista trasera">
+  </div>
+</section>
+<h2>Modelos base</h2>
+<div class="rejilla">
+  {% for p in productos %}
+  <a class="tarjeta" href="{{ url_for('tienda.personalizador', producto=p.id) }}">
+    <img src="{{ p.imagen or url_for('tienda.hoodie_svg', color=p.colores[0].hex) }}" alt="{{ p.nombre }}">
+    <h3>{{ p.nombre }}</h3><p class="precio">{{ p.precio|cop }} COP</p>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

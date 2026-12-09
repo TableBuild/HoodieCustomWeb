@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block titulo %}HoodieCustom{% endblock %} · HoodieCustom</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="barra">
+  <a class="logo" href="{{ url_for('tienda.index') }}">Hoodie<b>Custom</b></a>
+  <nav>
+    <a href="{{ url_for('tienda.catalogo') }}">Catálogo</a>
+    {% if sesion.get('usuario_id') %}
+      <a href="{{ url_for('tienda.mis_pedidos') }}">Mis pedidos</a>
+      {% if sesion.get('rol') == 'Administrador' %}<a href="{{ url_for('admin.panel') }}">Administración</a>{% endif %}
+    {% endif %}
+    <a href="{{ url_for('tienda.carrito') }}">Carrito{% if carrito_unidades %} <span class="chip">{{ carrito_unidades }}</span>{% endif %}</a>
+    {% if sesion.get('usuario_id') %}
+      <form method="post" action="{{ url_for('auth.logout') }}" class="en-linea">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="enlace">Salir ({{ sesion.get('nombre') }})</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Entrar</a>
+      <a class="btn btn-chico" href="{{ url_for('auth.registro') }}">Crear cuenta</a>
+    {% endif %}
+  </nav>
+</header>
+{% with mensajes = get_flashed_messages(with_categories=true) %}
+  {% if mensajes %}<div class="avisos">{% for cat, m in mensajes %}<p class="aviso {{ cat }}" role="status">{{ m }}</p>{% endfor %}</div>{% endif %}
+{% endwith %}
+<main class="contenedor">{% block contenido %}{% endblock %}</main>
+<footer class="pie">HoodieCustom · Taller de estampado en Bogotá, Colombia · Pagos en modo Sandbox de Wompi</footer>
+<div id="toast" class="toast" hidden></div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

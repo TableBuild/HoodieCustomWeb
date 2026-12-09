@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block contenido %}
+<form method="post" class="formulario angosto">
+  <h1>Crear cuenta</h1>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nombre completo<input name="nombre" required value="{{ datos.get('nombre','') }}"></label>
+  <label>Correo<input type="email" name="correo" required value="{{ datos.get('correo','') }}"></label>
+  <label>Contraseña<input type="password" name="password" required minlength="8"><small>Mínimo 8 caracteres, con letras y números.</small></label>
+  <label>Teléfono<input name="telefono" required value="{{ datos.get('telefono','') }}"></label>
+  <label>Dirección<input name="direccion" required value="{{ datos.get('direccion','') }}"></label>
+  <button class="btn btn-grande">Crear cuenta</button>
+</form>
+{% endblock %}

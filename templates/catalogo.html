@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block titulo %}Catálogo{% endblock %}
+{% block contenido %}
+<h1>Catálogo</h1>
+<p class="sub">Escoge el modelo base y personalízalo en el siguiente paso.</p>
+{% if not productos %}<p class="vacio">Aún no hay modelos publicados. Vuelve pronto.</p>{% endif %}
+<div class="rejilla">
+  {% for p in productos %}
+  <article class="tarjeta">
+    <img src="{{ p.imagen or url_for('tienda.hoodie_svg', color=p.colores[0].hex) }}" alt="Hoodie {{ p.nombre }}">
+    <h3>{{ p.nombre }}</h3>
+    <p>{{ p.descripcion }}</p>
+    <p class="precio">{{ p.precio|cop }} COP</p>
+    <p class="meta">Tallas: {{ p.tallas|join(', ') }}</p>
+    <div class="muestras">{% for c in p.colores %}<span class="muestra" style="background:{{ c.hex }}" title="{{ c.nombre }}"></span>{% endfor %}</div>
+    <a class="btn" href="{{ url_for('tienda.personalizador', producto=p.id) }}">Personalizar</a>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block titulo %}Personalizar {{ producto.nombre }}{% endblock %}
+{% block contenido %}
+<div class="editor">
+  <section class="escenario" aria-label="Lienzo de diseño">
+    <div class="pestanas" role="tablist">
+      <button class="pestana activa" id="tab-frente" data-lado="frente" role="tab">Frente</button>
+      <button class="pestana" id="tab-espalda" data-lado="espalda" role="tab">Espalda</button>
+    </div>
+    <div class="lienzos"><canvas id="lienzo-frente"></canvas><canvas id="lienzo-espalda"></canvas></div>
+    <p class="estado" id="estado-lienzo">Frente: 0 elementos · Espalda: 0 elementos</p>
+  </section>
+
+  <aside class="panel">
+    <h1>{{ producto.nombre }}</h1>
+    <p class="precio">{{ producto.precio|cop }} COP</p>
+
+    <fieldset><legend>Color de la prenda</legend>
+      <div class="muestras grandes" id="colores">
+        {% for c in producto.colores %}<button type="button" class="muestra {{ 'sel' if loop.first }}" data-hex="{{ c.hex }}" data-nombre="{{ c.nombre }}" style="background:{{ c.hex }}" title="{{ c.nombre }}" aria-label="{{ c.nombre }}"></button>{% endfor %}
+      </div><span id="color-nombre" class="meta"></span>
+    </fieldset>
+
+    <fieldset><legend>Talla</legend>
+      <div class="tallas" id="tallas">{% for t in producto.tallas %}<button type="button" class="talla {{ 'sel' if t == 'M' or (loop.first and 'M' not in producto.tallas) }}" data-talla="{{ t }}">{{ t }}</button>{% endfor %}</div>
+    </fieldset>
+
+    <fieldset><legend>Texto</legend>
+      <input id="txt-contenido" type="text" maxlength="60" placeholder="Escribe tu texto">
+      <div class="fila">
+        <select id="txt-fuente" aria-label="Tipografía">
+          <option>Arial</option><option>Georgia</option><option>Impact</option><option>Courier New</option>
+          <option>Trebuchet MS</option><option>Verdana</option><option>Times New Roman</option><option>Comic Sans MS</option>
+        </select>
+        <input id="txt-color" type="color" value="#f5c400" aria-label="Color del texto">
+      </div>
+      <div class="fila">
+        <label><input type="checkbox" id="txt-negrita"> Negrita</label>
+        <label><input type="checkbox" id="txt-cursiva"> Cursiva</label>
+        <label><input type="checkbox" id="txt-subrayado"> Subrayado</label>
+      </div>
+      <button type="button" class="btn btn-sec" id="btn-texto">Agregar texto</button>
+    </fieldset>
+
+    <fieldset><legend>Imagen o logo</legend>
+      <input id="img-archivo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      <p class="meta">PNG con fondo transparente se ve mejor. Máx. 3 MB.</p>
+    </fieldset>
+
+    <fieldset><legend>Elemento seleccionado</legend>
+      <div class="fila">
+        <button type="button" class="btn btn-sec btn-chico" id="btn-adelante">Traer al frente</button>
+        <button type="button" class="btn btn-sec btn-chico" id="btn-atras">Enviar atrás</button>
+        <button type="button" class="btn btn-peligro btn-chico" id="btn-eliminar">Eliminar</button>
+      </div>
+      <p class="meta">Arrastra para mover; usa las esquinas para escalar y rotar. Tecla Supr para borrar.</p>
+    </fieldset>
+
+    <div class="fila compra">
+      <label>Cantidad <input type="number" id="cantidad" min="1" max="50" value="1"></label>
+      <strong id="precio-total">{{ producto.precio|cop }}</strong>
+    </div>
+    <button type="button" class="btn btn-grande" id="btn-carrito">Agregar al carrito</button>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<script>window.HC_CFG = {{ cfg|tojson }};</script>
+<script src="{{ url_for('static', filename='js/editor2d.js') }}"></script>
+{% endblock %}

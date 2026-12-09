@@ -1,0 +1,11 @@
+<form method="post" class="formulario" action="{{ url_for('admin.producto_editar', pid=p.id) if p else url_for('admin.producto_crear') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nombre<input name="nombre" required value="{{ p.nombre if p else '' }}"></label>
+  <label>Descripción<textarea name="descripcion" rows="2">{{ p.descripcion if p else '' }}</textarea></label>
+  <label>Precio (COP)<input name="precio" type="number" min="1" required value="{{ p.precio if p else '' }}"></label>
+  <label>Tallas (separadas por coma)<input name="tallas" required value="{{ p.tallas|join(', ') if p else 'S, M, L, XL' }}"></label>
+  <label>Colores (Nombre:#hex, ...)<input name="colores" required value="{{ p.colores_texto() if p else 'Negro:#1c1c1e, Blanco:#f4f4f2, Gris:#8d8f94' }}"></label>
+  <label>URL de imagen (opcional)<input name="imagen" value="{{ p.imagen if p else '' }}"></label>
+  <label class="check"><input type="checkbox" name="activo" {{ 'checked' if (not p or p.activo) }}> Visible en el catálogo</label>
+  <button class="btn btn-chico">{{ 'Guardar cambios' if p else 'Crear producto' }}</button>
+</form>

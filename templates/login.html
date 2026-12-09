@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}Entrar{% endblock %}
+{% block contenido %}
+<form method="post" class="formulario angosto">
+  <h1>Entrar</h1>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ siguiente }}">
+  <label>Correo<input type="email" name="correo" required autofocus></label>
+  <label>Contraseña<input type="password" name="password" required></label>
+  <button class="btn btn-grande">Entrar</button>
+  <p class="meta">¿Primera vez? <a href="{{ url_for('auth.registro') }}">Crea tu cuenta</a></p>
+</form>
+{% endblock %}

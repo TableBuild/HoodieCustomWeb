@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block titulo %}Mis pedidos{% endblock %}
+{% block contenido %}
+<h1>Mis pedidos</h1>
+{% if not ordenes %}<p class="vacio">Todavía no has hecho pedidos.</p><a class="btn" href="{{ url_for('tienda.catalogo') }}">Diseñar un hoodie</a>{% endif %}
+{% for o in ordenes %}
+<article class="pedido">
+  <header>
+    <div><strong>{{ o.referencia }}</strong><br><span class="meta">{{ o.creado }} · {{ o.localidad }}</span></div>
+    <div><span class="etiqueta pago-{{ o.estado_pago }}">Pago: {{ o.estado_pago }}</span>
+         <span class="etiqueta">Producción: {{ o.estado_produccion }}</span></div>
+    <strong>{{ o.total|cop }} COP</strong>
+  </header>
+  {% for i in o.items %}
+  <div class="linea">
+    <span class="miniaturas"><img src="{{ i.vista_frente }}" alt="Frente"><img src="{{ i.vista_espalda }}" alt="Espalda"></span>
+    <span>{{ i.cantidad }} × {{ i.nombre_producto }} · Talla {{ i.talla }} · {{ i.color }}</span><span>{{ i.subtotal|cop }}</span>
+  </div>
+  {% endfor %}
+  <p class="meta">Subtotal {{ o.subtotal|cop }} + flete {{ o.flete|cop }}</p>
+  {% if o.estado_pago != 'pagada' %}<a class="btn btn-chico" href="{{ url_for('tienda.checkout_pagar', referencia=o.referencia) }}">{{ 'Reintentar pago' if o.estado_pago == 'rechazada' else 'Pagar ahora' }}</a>{% endif %}
+</article>
+{% endfor %}
+{% endblock %}

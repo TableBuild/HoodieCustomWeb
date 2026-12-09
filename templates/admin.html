@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block titulo %}Administración{% endblock %}
+{% block contenido %}
+<h1>Administración</h1>
+<nav class="tabs-admin">
+  <button class="pestana activa" data-tab="reportes">Reportes</button>
+  <button class="pestana" data-tab="ordenes">Órdenes ({{ ordenes|length }})</button>
+  <button class="pestana" data-tab="productos">Productos</button>
+  <button class="pestana" data-tab="auditoria">Auditoría</button>
+</nav>
+
+<section id="reportes" class="tab">
+  <div class="metricas">
+    <div><span class="meta">Ventas confirmadas</span><strong>{{ metricas.ventas_totales|cop }}</strong></div>
+    <div><span class="meta">Pedidos pagados</span><strong>{{ metricas.pedidos_pagados }}</strong></div>
+    <div><span class="meta">Pedidos totales</span><strong>{{ metricas.total_pedidos }}</strong></div>
+  </div>
+  <div class="dos-col">
+    <div><h2>Pedidos por estado de producción</h2><table class="tabla">{% for e, n in metricas.pedidos_por_estado.items() %}<tr><td>{{ e }}</td><td>{{ n }}</td></tr>{% endfor %}</table></div>
+    <div><h2>Localidades con mayor demanda</h2><table class="tabla">
+      {% for l in metricas.localidades_top %}<tr><td>{{ l.localidad }}</td><td>{{ l.pedidos }} pedidos</td><td>{{ l.ventas|cop }}</td></tr>
+      {% else %}<tr><td class="vacio">Sin pedidos aún.</td></tr>{% endfor %}</table></div>
+  </div>
+</section>
+
+<section id="ordenes" class="tab" hidden>
+  {% for o in ordenes %}
+  <details class="pedido">
+    <summary><strong>{{ o.referencia }}</strong> · {{ o.nombre_cliente }} · {{ o.localidad }} · {{ o.total|cop }}
+      <span class="etiqueta pago-{{ o.estado_pago }}">{{ o.estado_pago }}</span><span class="etiqueta">{{ o.estado_produccion }}</span></summary>
+    <p class="meta">{{ o.correo_cliente }} · Tel. {{ o.telefono }} · {{ o.direccion_envio }}, {{ o.localidad }}</p>
+    <form method="post" action="{{ url_for('admin.orden_estado', oid=o.id) }}" class="fila">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <select name="estado">{% for e in estados %}<option {{ 'selected' if e == o.estado_produccion }}>{{ e }}</option>{% endfor %}</select>
+      <button class="btn btn-chico">Actualizar producción</button>
+    </form>
+    {% for i in o.items %}
+    <div class="ficha">
+      <div class="miniaturas grandes"><figure><img src="{{ i.vista_frente }}" alt="Frente"><figcaption>Frente</figcaption></figure><figure><img src="{{ i.vista_espalda }}" alt="Espalda"><figcaption>Espalda</figcaption></figure></div>
+      <div><strong>{{ i.cantidad }} × {{ i.nombre_producto }}</strong> · Talla {{ i.talla }} · Color {{ i.color }}
+      {% for lado, d in i.especificaciones().items() %}
+        <p><em>{{ lado|capitalize }}:</em> {{ d.imagenes }} imagen(es){% for t in d.textos %}; texto «{{ t.texto }}» ({{ t.fuente }}, {{ t.color }}, {{ t.estilo }}){% endfor %}</p>
+      {% endfor %}</div>
+    </div>
+    {% endfor %}
+  </details>
+  {% else %}<p class="vacio">No hay órdenes todavía.</p>{% endfor %}
+</section>
+
+<section id="productos" class="tab" hidden>
+  <details class="pedido" open><summary><strong>Nuevo producto</strong></summary>
+    {% set p = none %}{% include '_form_producto.html' %}
+  </details>
+  {% for p in productos %}
+  <details class="pedido"><summary><strong>{{ p.nombre }}</strong> · {{ p.precio|cop }} {{ '' if p.activo else '(oculto)' }}</summary>
+    {% include '_form_producto.html' %}
+    <form method="post" action="{{ url_for('admin.producto_eliminar', pid=p.id) }}" onsubmit="return confirm('¿Eliminar {{ p.nombre }}?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-peligro btn-chico">Eliminar producto</button></form>
+  </details>
+  {% endfor %}
+</section>
+
+<section id="auditoria" class="tab" hidden>
+  <div class="tabla-scroll"><table class="tabla"><thead><tr><th>Fecha (UTC)</th><th>Usuario</th><th>Acción</th><th>Detalle</th><th>IP</th></tr></thead>
+  {% for l in logs %}<tr><td>{{ l.creado }}</td><td>{{ l.usuario_id or '—' }}</td><td>{{ l.accion }}</td><td>{{ l.detalle }}</td><td>{{ l.ip }}</td></tr>{% endfor %}</table></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+function abrir(tab) {
+  document.querySelectorAll('.tab').forEach(s => s.hidden = s.id !== tab);
+  document.querySelectorAll('.tabs-admin .pestana').forEach(b => b.classList.toggle('activa', b.dataset.tab === tab));
+}
+document.querySelectorAll('.tabs-admin .pestana').forEach(b => b.addEventListener('click', () => { abrir(b.dataset.tab); history.replaceState(null, '', '#' + b.dataset.tab); }));
+if (location.hash.length > 1 && document.getElementById(location.hash.slice(1))) abrir(location.hash.slice(1));
+</script>
+{% endblock %}

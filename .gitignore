@@ -1,0 +1,7 @@
+.env
+hoodies.db
+__pycache__/
+exports/
+*.pyc
+venv/
+.vscode/

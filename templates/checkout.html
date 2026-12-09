@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block titulo %}Checkout{% endblock %}
+{% block contenido %}
+{% if orden %}
+  <h1>Pagar pedido {{ orden.referencia }}</h1>
+  <div class="resumen">
+    <p>Subtotal: {{ orden.subtotal|cop }} · Flete a {{ orden.localidad }}: {{ orden.flete|cop }}</p>
+    <p class="gran-total">Total: {{ orden.total|cop }} COP</p>
+    <p class="meta">Pagas en el entorno Sandbox de Wompi; no se hace ningún cobro real. Tarjeta de prueba: 4242 4242 4242 4242.</p>
+    <button class="btn btn-grande" id="btn-pagar">Pagar con Wompi</button>
+  </div>
+{% else %}
+  <h1>Datos de envío</h1>
+  <div class="dos-col">
+    <form method="post" action="{{ url_for('tienda.checkout_crear') }}" class="formulario">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Teléfono de contacto<input name="telefono" required value="{{ usuario.telefono }}"></label>
+      <label>Localidad
+        <select name="localidad" id="localidad" required>
+          <option value="">Selecciona tu localidad</option>
+          {% for l in localidades %}<option value="{{ l.nombre }}" data-flete="{{ l.flete }}">{{ l.nombre }} ({{ l.flete|cop }})</option>{% endfor %}
+        </select>
+      </label>
+      <label>Dirección de entrega<input name="direccion" required minlength="5" value="{{ usuario.direccion }}"></label>
+      <button class="btn btn-grande">Crear pedido y pagar</button>
+    </form>
+    <aside class="resumen">
+      <h2>Resumen</h2>
+      {% for i in carrito['items'] %}<p>{{ i.cantidad }} × {{ i.nombre }} ({{ i.talla }}, {{ i.color }}) <span>{{ i.subtotal|cop }}</span></p>{% endfor %}
+      <p>Subtotal <span>{{ carrito['subtotal']|cop }}</span></p>
+      <p>Flete <span id="r-flete">—</span></p>
+      <p class="gran-total">Total <span id="r-total">{{ carrito['subtotal']|cop }}</span></p>
+    </aside>
+  </div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if orden %}
+<script src="https://checkout.wompi.co/widget.js"></script>
+<script>
+document.getElementById('btn-pagar').addEventListener('click', function () {
+  const d = {{ wompi|tojson }};
+  new WidgetCheckout({
+    currency: d.currency, amountInCents: d.amount_in_cents, reference: d.reference,
+    publicKey: d.public_key, signature: { integrity: d.signature }, redirectUrl: d.redirect_url,
+    customerData: { email: {{ usuario.correo|tojson }}, fullName: {{ usuario.nombre|tojson }}, phoneNumber: {{ (orden.telefono or usuario.telefono)|tojson }}, phoneNumberPrefix: '+57' }
+  }).open(function () {});
+});
+</script>
+{% else %}
+<script>
+const subtotal = {{ carrito['subtotal'] }};
+const fmt = n => '$' + n.toLocaleString('es-CO');
+document.getElementById('localidad').addEventListener('change', function () {
+  const flete = parseInt(this.selectedOptions[0].dataset.flete || '0', 10);
+  document.getElementById('r-flete').textContent = flete ? fmt(flete) : '—';
+  document.getElementById('r-total').textContent = fmt(subtotal + flete);
+});
+</script>
+{% endif %}
+{% endblock %}
