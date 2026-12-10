@@ -276,6 +276,7 @@ Durante la fase de construcción e implementación se desarrollaron:
 ---
 
 ## Documentación del proyecto
+**Manual técnico final:** [Consultar documento PDF](docs/Manual_Tecnico_HoodieCustomWeb.pdf)
 
 La documentación técnica describe la continuidad de la formulación del proyecto (Actividad 2), el diseño del prototipo (Actividad 4) y su implementación final (Actividad 6).
 
